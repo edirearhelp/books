@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edirear Books</title>
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="https://edirearhelp.github.io/books/Edirear.png">
+  
+  <style>
+    /* TikTok-like dark theme with green buttons */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background-color: #000;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      width: 100%;
+      position: fixed;
+      top: 0;
+      left: 0;
+      background: rgba(17, 17, 17, 0.95);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      border-bottom: 1px solid #222;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: bold;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+
+    .search-bar {
+      display: flex;
+      align-items: center;
+      background: #222;
+      border-radius: 25px;
+      padding: 5px 10px;
+      width: 70%;
+      max-width: 400px;
+      border: 1px solid #333;
+      transition: all 0.3s ease;
+    }
+
+    .search-bar:focus-within {
+      border-color: #00ff7f;
+      box-shadow: 0 0 0 2px rgba(0, 255, 127, 0.2);
+    }
+
+    .search-bar input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 15px;
+      flex: 1;
+      padding: 5px;
+    }
+
+    .search-bar button {
+      background: #00ff7f; /* Green color */
+      border: none;
+      color: #000; /* Black text on green button */
+      padding: 6px 12px;
+      border-radius: 18px;
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 13px;
+      transition: 0.3s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .search-bar button:hover {
+      background: #00cc66; /* Darker green on hover */
+      transform: scale(1.05);
+    }
+
+    .books-container {
+      margin-top: 80px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 20px;
+      padding: 20px;
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    .book-card {
+      background: #111;
+      border-radius: 16px;
+      padding: 15px;
+      text-align: center;
+      transition: 0.3s;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .book-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0, 255, 127, 0.15);
+    }
+
+    .book-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #00ff7f, #00cc66);
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .book-card:hover::before {
+      transform: scaleX(1);
+    }
+
+    .book-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      transition: transform 0.3s ease;
+    }
+
+    .book-card:hover img {
+      transform: scale(1.03);
+    }
+
+    .book-title {
+      font-size: 14px;
+      font-weight: bold;
+      margin-top: 8px;
+      color: #fff;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-author {
+      font-size: 12px;
+      color: #aaa;
+      margin-top: 5px;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .read-btn {
+      margin-top: 10px;
+      background: #00ff7f; /* Green color */
+      border: none;
+      color: #000; /* Black text on green button */
+      padding: 8px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      transition: 0.3s;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .read-btn:hover {
+      background: #00cc66; /* Darker green on hover */
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0, 255, 127, 0.3);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+      color: #444;
+    }
+
+    .empty-state p {
+      color: #888;
+      font-size: 16px;
+      max-width: 400px;
+      line-height: 1.5;
+    }
+
+    footer {
+      margin-top: 30px;
+      color: #666;
+      font-size: 12px;
+      text-align: center;
+      padding: 20px;
+      width: 100%;
+      border-top: 1px solid #222;
+    }
+
+    /* Loading animation */
+    @keyframes pulse {
+      0% { opacity: 0.6; }
+      50% { opacity: 1; }
+      100% { opacity: 0.6; }
+    }
+
+    .loading {
+      animation: pulse 1.5s infinite;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        gap: 10px;
+        padding: 15px 20px;
+      }
+      
+      .search-bar {
+        width: 100%;
+        max-width: 100%;
+      }
+      
+      .books-container {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 15px;
+        margin-top: 100px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .books-container {
+        grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+        gap: 12px;
+        padding: 15px;
+      }
+      
+      .book-card {
+        padding: 12px;
+      }
+      
+      .book-card img {
+        height: 180px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo-container">
+      <img src="https://edirearhelp.github.io/books/Edirear.png" alt="Edirear Logo" class="logo">
+      <h1>Edirear Books</h1>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search books...">
+      <button onclick="searchBooks()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21 21L16.514 16.506L21 21ZM19 10.5C19 15.194 15.194 19 10.5 19C5.806 19 2 15.194 2 10.5C2 5.806 5.806 2 10.5 2C15.194 2 19 5.806 19 10.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Search
+      </button>
+    </div>
+  </header>
+
+  <div class="books-container" id="booksContainer">
+    <div class="empty-state">
+      <div class="empty-state-icon">📚</div>
+      <p>Search any book to start reading</p>
+    </div>
+  </div>
+
+  <footer>
+    © 2025 Edirear Books | Developed by Shaaf Sajjad — The Rear Person
+  </footer>
+
+  <script>
+    const apiKey = "AIzaSyDfp0nhxxhJDqSE7gtZdTYGltouznu4IxA";
+    const booksContainer = document.getElementById("booksContainer");
+    const searchInput = document.getElementById("searchInput");
+
+    // Allow searching with Enter key
+    searchInput.addEventListener("keypress", function(event) {
+      if (event.key === "Enter") {
+        searchBooks();
+      }
+    });
+
+    async function searchBooks() {
+      const query = searchInput.value.trim();
+      if (!query) return;
+
+      booksContainer.innerHTML = `
+        <div class="empty-state loading">
+          <div class="empty-state-icon">⏳</div>
+          <p>Searching books...</p>
+        </div>
+      `;
+
+      try {
+        const response = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&key=${apiKey}`);
+        const data = await response.json();
+
+        if (!data.items || data.items.length === 0) {
+          booksContainer.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">🔍</div>
+              <p>No books found for "${query}".</p>
+            </div>
+          `;
+          return;
+        }
+
+        booksContainer.innerHTML = "";
+        data.items.forEach(book => {
+          const info = book.volumeInfo;
+          const title = info.title || "No title available";
+          const authors = info.authors ? info.authors.join(", ") : "Unknown author";
+          const thumbnail = info.imageLinks ? info.imageLinks.thumbnail : "https://via.placeholder.com/150x200?text=No+Image";
+          const previewLink = info.previewLink || "#";
+
+          const bookCard = document.createElement("div");
+          bookCard.className = "book-card";
+          bookCard.innerHTML = `
+            <img src="${thumbnail}" alt="${title}">
+            <div class="book-title">${title}</div>
+            <div class="book-author">${authors}</div>
+            <button class="read-btn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 4.5C7 4.5 2.73 7.61 1 12C2.73 16.39 7 19.5 12 19.5C17 19.5 21.27 16.39 23 12C21.27 7.61 17 4.5 12 4.5ZM12 17C9.24 17 7 14.76 7 12C7 9.24 9.24 7 12 7C14.76 7 17 9.24 17 12C17 14.76 14.76 17 12 17ZM12 9C10.34 9 9 10.34 9 12C9 13.66 10.34 15 12 15C13.66 15 15 13.66 15 12C15 10.34 13.66 9 12 9Z" fill="currentColor"/>
+              </svg>
+              Read
+            </button>
+          `;
+          
+          // Add click event to the read button
+          const readBtn = bookCard.querySelector('.read-btn');
+          readBtn.addEventListener('click', () => {
+            window.open(previewLink, '_blank');
+          });
+          
+          booksContainer.appendChild(bookCard);
+        });
+
+      } catch (error) {
+        booksContainer.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">⚠️</div>
+            <p>Error loading books. Try again later.</p>
+          </div>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>
